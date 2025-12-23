@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Fornecedores - WhatsApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #25d366; --dark: #075e54; --bg: #f0f2f5; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg); padding-bottom: 40px; }
+        .header { background: var(--dark); padding: 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.2); text-align: center; }
+        h1 { color: white; font-size: 1.1rem; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; }
+        .search-box { position: relative; max-width: 500px; margin: 0 auto; }
+        .search-box i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #888; }
+        input { width: 100%; padding: 12px 15px 12px 40px; border: none; border-radius: 25px; font-size: 16px; outline: none; }
+        .container { max-width: 500px; margin: 15px auto; padding: 0 10px; }
+        .card { background: white; border-radius: 10px; padding: 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; text-decoration: none; color: #333; box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: 0.2s; }
+        .card:active { transform: scale(0.98); background: #f9f9f9; }
+        .info h3 { font-size: 0.95rem; margin-bottom: 3px; color: #111; }
+        .info p { font-size: 0.85rem; color: #666; font-family: monospace; }
+        .icon-btn { color: var(--primary); font-size: 1.4rem; }
+        .no-number { opacity: 0.2; color: #999; }
+        .results-count { text-align: center; font-size: 0.8rem; color: #888; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Lista de Contatos Completa</h1>
+    <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Buscar fornecedor ou peça..." onkeyup="filter()">
+    </div>
+</div>
+
+<div class="container">
+    <div id="count" class="results-count"></div>
+    <div id="list"></div>
+</div>
+
+<script>
+    const contacts = [
+        { n: "Accioly GM", tel: "" },
+        { n: "Curitiba Trade Shop", tel: "" },
+        { n: "Contato", tel: "+55 41 9159-7196" },
+        { n: "Contato", tel: "+55 41 9501-0122" },
+        { n: "Seven Golden - Fabio", tel: "" },
+        { n: "Deivid Vendedor Pegasus", tel: "" },
+        { n: "Compras Derba e Lara", tel: "" },
+        { n: "Cleverson", tel: "Você" },
+        { n: "Robertinho - Alvorada", tel: "" },
+        { n: "Uberaba", tel: "+55 41 9815-1609" },
+        { n: "Positiva", tel: "" },
+        { n: "Caiqui Monteiro", tel: "" },
+        { n: "Vendedor SCHERER", tel: "+55 41 2103-4711" },
+        { n: "Vidi Aramis / Abm Auto Peças", tel: "" },
+        { n: "Neno Sinko Auto Peças", tel: "" },
+        { n: "Valdecir", tel: "+55 41 9558-9021" },
+        { n: "Cosmos Auto Peças", tel: "" },
+        { n: "Adm Derba E Lara Financeiro", tel: "" },
+        { n: "CENTRAL INJEÇÃO", tel: "+55 41 3152-8961" },
+        { n: "Contato", tel: "+55 41 9982-2046" },
+        { n: "Servopa Peças Leonardo", tel: "+55 41 3330-6847" },
+        { n: "Elanna Consultora Valesul", tel: "+55 41 3081-9932" },
+        { n: "Marcos - DPL Vendedor Opção 2", tel: "" },
+        { n: "Contato", tel: "+55 41 9894-8555" },
+        { n: "Trentini Peças Nei", tel: "+55 41 9673-7010" },
+        { n: "Ecopecas Vendedor Tainara", tel: "+55 41 9248-1087" },
+        { n: "Guimar - Distr. Poliman", tel: "41 996284613" },
+        { n: "Guimar - Distr. Poliman (Fixo)", tel: "+55 41 3371-3513" },
+        { n: "Daniel Representante Patral", tel: "+55 41 9910-5916" },
+        { n: "Denis METROSUL Peças", tel: "+55 41 9986-4778" },
+        { n: "Henrique Oliveira Rima", tel: "+55 41 9848-8890" },
+        { n: "Ederson DPS Televendas", tel: "+55 41 8864-3004" },
+        { n: "Motors Imports Gabriel", tel: "+55 41 8500-0403" },
+        { n: "Dyeison Roles Vasconcelos", tel: "+55 41 9683-5955" },
+        { n: "Alvorada Autopeças", tel: "" },
+        { n: "Amanda Pilar DPK - Geral", tel: "+55 41 8705-3127" },
+        { n: "Raquel - AZ Rolamentos", tel: "+55 41 9229-2928" },
+        { n: "Natan - Cobra Rolamentos", tel: "(41) 3281-4343" },
+        { n: "Natan - Cobra (Celular)", tel: "+55 41 8534-4243" },
+        { n: "Recepcao Derba E Lara", tel: "+55 41 3092-4409" },
+        { n: "Contato (Derba)", tel: "+55 41 3371-9007" },
+        { n: "Vendedor Siqueira ROLEMAR", tel: "+55 41 3371-9042" },
+        { n: "Contato", tel: "+55 61 8231-5747" },
+        { n: "dpsgarantia e Devolução", tel: "" },
+        { n: "Aderbal", tel: "+55 41 9694-4062" },
+        { n: "Jodel Peças - Matheus", tel: "+55 41 9177-8866" },
+        { n: "Arlete", tel: "" },
+        { n: "Geoparts Rodrigo Renault/Peugeot", tel: "+55 41 9923-6263" },
+        { n: "Exclusiva Renault - Vagner", tel: "+55 41 9857-3434" },
+        { n: "Espaço Auto Peças Renault", tel: "+55 41 8745-6914" },
+        { n: "Auto Peças Rafael", tel: "+55 41 9509-0125" },
+        { n: "Maba Gandima Auto Peças", tel: "+55 41 9787-1297" },
+        { n: "Auto Peça Cidade (Bruno)", tel: "+55 41 8728-9074" },
+        { n: "Ismael Sky Fort Lub", tel: "+55 41 9632-8053" },
+        { n: "Marivaldo Vespor Distrib", tel: "+55 41 3156-9830" },
+        { n: "Contato Marivaldo", tel: "+55 41 9279-8037" },
+        { n: "Mitchel Andrade CHG", tel: "+55 41 9149-5930" },
+        { n: "Daniele da Compel Vendas", tel: "+55 41 8809-4945" },
+        { n: "Motor Fort Werika", tel: "+55 41 9552-9039" },
+        { n: "Word Mundial Dist Vend Sandro", tel: "+55 41 8497-5216" },
+        { n: "Adelson Eletro Brasil", tel: "+55 41 9974-1365" },
+        { n: "Peças Eletrica Eletro BM", tel: "+55 41 8811-1260" },
+        { n: "Eletropar Evelyn Lopes", tel: "+55 41 2106-8015" },
+        { n: "Larissa Vendedora Furacão", tel: "(41) 3204-7700" },
+        { n: "Trinoski LUIZ - Peças Elétrica", tel: "+55 41 9164-1738" },
+        { n: "Kamila Bana Pneu Goodyear", tel: "+55 41 3314-9917" },
+        { n: "Contato", tel: "+55 41 9517-1949" },
+        { n: "Contato", tel: "+55 41 9723-9462" },
+        { n: "Contato", tel: "+55 41 9254-8800" },
+        { n: "Original Ford", tel: "+55 41 8815-4477" },
+        { n: "Contato Ford", tel: "+55 41 9874-1286" },
+        { n: "Globo Renault", tel: "+55 41 4020-2886" },
+        { n: "Auto Parte Ford", tel: "+55 41 3376-3023" },
+        { n: "R21 Peças Renault/Citroen", tel: "+55 41 9797-3976" },
+        { n: "GoLub Distrib. Lubrificantes", tel: "+55 41 3015-9276" },
+        { n: "Allan - Ford Barigui", tel: "+55 41 9604-4598" },
+        { n: "Contato Barigui", tel: "+55 41 9699-6699" },
+        { n: "Thyago De Melo Supervisor Patral", tel: "+55 41 9181-0441" },
+        { n: "Tonini Distribuidora", tel: "" },
+        { n: "Contato Tonini", tel: "+55 41 9207-8587" },
+        { n: "Auto Peças Fernanda", tel: "+55 41 9860-0211" }
+    ];
+
+    function render(data) {
+        const listDiv = document.getElementById('list');
+        listDiv.innerHTML = "";
+        document.getElementById('count').innerText = data.length + " contatos encontrados";
+        
+        data.forEach(c => {
+            const clean = c.tel.replace(/\D/g, '');
+            const hasNum = clean.length > 5;
+            // Se começa com 419 ou é longo, vai pro Zap, senão vai pra Ligação
+            const isZap = hasNum && (clean.length >= 11);
+            const link = isZap ? `https://wa.me/${clean.length <= 11 ? '55'+clean : clean}` : `tel:${clean}`;
+            
+            const card = document.createElement('a');
+            card.className = 'card';
+            if(hasNum) card.href = link;
+            if(isZap) card.target = "_blank";
+
+            card.innerHTML = `
+                <div class="info">
+                    <h3>${c.n}</h3>
+                    <p>${c.tel || 'Sem número disponível'}</p>
+                </div>
+                <div class="icon-btn ${!hasNum ? 'no-number' : ''}">
+                    <i class="${!hasNum ? 'fa-solid fa-phone-slash' : (isZap ? 'fa-brands fa-whatsapp' : 'fa-solid fa-phone')}"></i>
+                </div>
+            `;
+            listDiv.appendChild(card);
+        });
+    }
+
+    function filter() {
+        const term = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = contacts.filter(c => c.n.toLowerCase().includes(term));
+        render(filtered);
+    }
+
+    render(contacts);
+</script>
+</body>
+</html>
